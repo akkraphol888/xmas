@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas 2026</title>
+<meta name="description" content="การ์ดอวยพรคริสต์มาส ต้นไม้ ASCII 3 มิติ">
+<meta property="og:title" content="Merry Christmas 🎄">
+<meta property="og:description" content="เปิดดูต้นคริสต์มาสของคุณ">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:#060a12;display:flex;flex-direction:column;overflow:hidden;cursor:pointer;font-family:Menlo,Consolas,monospace}
+canvas{display:block;width:100%;flex:7;min-height:0}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="ต้นคริสต์มาส ASCII 3 มิติ Merry Christmas 2026"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=Math.random,TAU=Math.PI*2;
+const rgb=[[46,204,100],[24,140,70],[235,245,255],[255,196,50],[255,60,75],[190,200,220],[70,120,255],[140,90,55]];
+const shades=rgb.map(c=>[.35,.65,1].map(k=>`rgb(${c.map(v=>v*k|0)})`));
+const pts=[];
+// p = จุด 3 มิติ, t = วินาทีที่เริ่มปรากฏ
+const add=(x,y,z,c,ch,t,light=0)=>pts.push({x,y,z,c,ch,t,light});
+const radius=y=>.42*(1-y)+.015;
+// กิ่งและใบสน เรียงเป็นชั้น ปลายกิ่งห้อยลง
+for(let i=0;i<26;i++){
+  const y=.08+i*.034,n=6+(1-y)*11|0;
+  for(let b=0;b<n;b++){
+    const a=b/n*TAU+i*.77+R()*.3,len=radius(y)*(.85+R()*.3);
+    for(let k=0;k<40*len/.42+8;k++){
+      const s=Math.sqrt(R()),w=(R()-.5)*.07*(1.1-s),px=Math.cos(a)*len*s-Math.sin(a)*w,pz=Math.sin(a)*len*s+Math.cos(a)*w;
+      const snow=s>.9&&R()<.12;
+      add(px,y+.045*(1-s)-.02*s*s+(R()-.5)*.018,pz,snow?2:R()<.7?0:1,snow?'*':'%&#*^+'[R()*6|0],y*7)
+    }
+  }
+}
+for(let i=0;i<500;i++){const y=R()*.12,a=R()*TAU;add(Math.cos(a)*.035,y,Math.sin(a)*.035,7,'|',y*7)}
+// สายรุ้งสีทองพันรอบต้น
+for(let i=0;i<900;i++){const u=i/900,a=u*TAU*4.5,y=.14+u*.74-.022*Math.abs(Math.sin(a*2.5)),r=radius(y)*1.06;add(Math.cos(a)*r,y,Math.sin(a)*r,3,'=~$'[i%3],7+u*1.5)}
+// ลูกบอลและไฟ
+for(let i=0;i<34;i++){
+  const u=(i+.5)/34,y=.12+u*.74,a=i*2.399,r=radius(y),c=[4,4,3,5][i%4];
+  for(let k=0;k<22;k++){const dx=R()-.5,dy=R()-.5;add(Math.cos(a)*r+dx*.035,y+dy*.035,Math.sin(a)*r+(R()-.5)*.03,c,dx<-.1&&dy>.1?'*':'@O0'[k%3],8+R()*2)}
+}
+for(let i=0;i<150;i++){const y=.1+R()*.8,a=R()*TAU,r=radius(y)*1.02;add(Math.cos(a)*r,y,Math.sin(a)*r,R()<.8?3:2,'o',9+R()*2,1)}
+// กล่องของขวัญ
+[[.3,.4,.11,4,3],[1.5,.43,.09,6,5],[2.7,.38,.12,3,4],[3.9,.45,.08,5,6],[5.1,.39,.11,4,2]].forEach(([a,d,s,c,rib],n)=>{
+  for(let i=0;i<420;i++){
+    const f=R()*3|0,p=[R()-.5,R()-.5,R()-.5];p[f]=f===1?.5:(R()<.5?-.5:.5);
+    const band=Math.abs(p[0])<.09||Math.abs(p[2])<.09;
+    add(Math.cos(a)*d+p[0]*s,(p[1]+.5)*s,Math.sin(a)*d+p[2]*s,band?rib:c,band?'+':'#[]'[f],9.5+n*.3)
+  }
+});
+const snow=Array.from({length:260},()=>({x:R(),y:R(),v:.02+R()*.06}));
+let W,H,cw=5,chh=8,cols,rows,zb,cell;
+function fit(){
+  const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+  cw=Math.max(3.6,Math.min(W,H)/95);chh=cw*1.5;cols=Math.ceil(W/cw);rows=Math.ceil(H/chh);
+  zb=new Float32Array(cols*rows);cell=new Array(cols*rows);
+}
+function put(px,py,ch,color,z){
+  const x=px/cw|0,y=py/chh|0;if(px<0||x>=cols||py<0||y>=rows)return;
+  const i=y*cols+x;if(z>zb[i]){zb[i]=z;cell[i]=[ch,color]}
+}
+let start=performance.now(),last=0;
+function draw(now){
+  requestAnimationFrame(draw);
+  if(now-last<32)return;last=now;
+  const t=calm?30:(now-start)/1000,rot=calm?.5:t*.6,c=Math.cos(rot),s=Math.sin(rot);
+  zb.fill(-1e9);cell.fill(null);
+  const S=Math.min(W*1.08,H*.8),base=H*.87;
+  snow.forEach(f=>{const y=(f.y+(calm?0:t*f.v))%1;put(f.x*W,y*H,f.v>.05?'*':'.',shades[5][f.v>.05?1:0],-10)});
+  for(const p of pts){
+    if(t<p.t)continue;
+    const x=p.x*c-p.z*s,z=p.x*s+p.z*c,k=1+z*.25;
+    const edge=t-p.t<.25&&p.t<7;
+    let col=p.c,b=z>.1?2:z>-.1?1:0;
+    if(p.light){b=2;if(Math.sin(t*5+p.x*90)<0)b=0}
+    put(W/2+x*S*k,base-(p.y*S-z*S*.16)*k,edge?'#':p.ch,shades[edge?2:col][edge?2:b],z+(p.light?.04:0))
+  }
+  // ดาวร่วงลงมาติดยอด แล้วหมุน
+  if(t>10){
+    const f=Math.min((t-10)/1.5,1),cy=-20+(base-S*.96+20)*f*f,an=t>11.5?(t-11.5)*2:0,r=S*.065;
+    for(let v=-1;v<=1;v+=.07)for(let u=-1;u<=1;u+=.07){
+      const q=Math.hypot(u,v),th=Math.atan2(u,-v),m=((th/TAU*5)%1+1)%1,lim=1-.55*(1-Math.abs(m*2-1));
+      if(q<lim)put(W/2+u*r*Math.cos(an),cy+v*r,q<.3?'@':q<.6?'#':'*',shades[3][2],5)
+    }
+    if(f===1)for(let i=0;i<8;i++){const a=i*TAU/8+t*.7;for(let d=1.3;d<1.9+.4*Math.sin(t*6+i);d+=.2)put(W/2+Math.cos(a)*r*d,cy+Math.sin(a)*r*d,'+',shades[3][1],4)}
+  }
+  const text='MERRY CHRISTMAS 2026',n=Math.max(0,Math.min(text.length,(t-12)*7|0)),gap=Math.min(cw*4,W*.9/text.length);
+  ctx.fillStyle='#060a12';ctx.fillRect(0,0,W,H);
+  ctx.textBaseline='top';ctx.font=`bold ${chh}px Menlo,Consolas,monospace`;
+  for(let i=0;i<cell.length;i++){const q=cell[i];if(q){ctx.fillStyle=q[1];ctx.fillText(q[0],i%cols*cw,(i/cols|0)*chh)}}
+  ctx.font=`bold ${gap*1.25}px Menlo,Consolas,monospace`;ctx.textAlign='center';
+  for(let i=0;i<n;i++){ctx.fillStyle=shades[[4,3,0][i%3]][2];ctx.fillText(text[i],W/2+(i-(text.length-1)/2)*gap,H*.92)}
+  ctx.textAlign='left';
+}
+addEventListener('resize',fit);
+addEventListener('click',()=>start=performance.now());
+fit();requestAnimationFrame(draw);
+</script>
+</body>
+</html>
